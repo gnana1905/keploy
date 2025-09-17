@@ -1,14 +1,15 @@
-import React, {useState} from "react";
+import React, { useState, useMemo } from "react";
 import quickstarts from "./QuickStartList";
 import Link from "@docusaurus/Link";
 import {FaGolang} from "react-icons/fa6";
 import {FaJava} from "react-icons/fa";
 import {FaLaptopCode} from "react-icons/fa";
-import {FaRust} from "react-icons/fa";
+import { SiRust } from "react-icons/si";
 import {TbBrandCSharp} from "react-icons/tb";
 import {FaPython} from "react-icons/fa";
 import {FaDocker} from "react-icons/fa";
 import {IoLogoJavascript} from "react-icons/io5";
+import "./QuickstartFilter.css";
 
 // 🔹 Wrapper for icons to make them uniform
 const IconWrapper = ({icon, bg}) => (
@@ -35,12 +36,11 @@ export default function QuickstartFilter({defaultLanguage = null}) {
   const [language, setLanguage] = useState(defaultLanguage);
   const [server, setServer] = useState(null);
 
-  const filteredQuickstarts = quickstarts.filter((app) => {
-    return (
-      (!language || app.language === language) &&
-      (!server || app.server === server)
-    );
-  });
+ const filteredQuickstarts = useMemo(() => {
+    return quickstarts.filter((app) => {
+      return (!language || app.language === language) && (!server || app.server === server);
+    });
+  }, [language, server]);
 
   const languages = [
     {
@@ -65,7 +65,7 @@ export default function QuickstartFilter({defaultLanguage = null}) {
     },
     {
       name: "Rust",
-      icon: <FaRust size={36} color="#DEA584" />,
+      icon: <SiRust size={36} color="#DEA584" />,   
       bg: "#FFF3E0",
     },
     {
@@ -136,6 +136,24 @@ export default function QuickstartFilter({defaultLanguage = null}) {
             <p style={{marginTop: "0.5rem", fontWeight: "500"}}>{srv.name}</p>
           </button>
         ))}
+
+        {(language || server) && (
+          <button
+            onClick={() => {
+              setLanguage(null);
+              setServer(null);
+            }}
+            style={{
+              ...buttonCard,
+              border: "2px solid #aaa",
+              background: "#f5f5f5",
+              color: "#555",
+            }}
+          >
+            Clear Filters
+          </button>
+        )}
+
       </div>
 
       {/* Quickstarts */}
