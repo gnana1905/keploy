@@ -9,6 +9,8 @@ import {TbBrandCSharp} from "react-icons/tb";
 import {FaPython} from "react-icons/fa";
 import {FaDocker} from "react-icons/fa";
 import {IoLogoJavascript} from "react-icons/io5";
+import { useThemeContext } from "@docusaurus/theme-common"; // NEW: import theme context for dark modecontext
+
 
 // 🔹 Wrapper for icons to make them uniform
 const IconWrapper = ({icon, bg}) => (
@@ -34,6 +36,9 @@ export default function QuickstartFilter({defaultLanguage = null}) {
   // 👇 initialize with defaultLanguage if provided
   const [language, setLanguage] = useState(defaultLanguage);
   const [server, setServer] = useState(null);
+  
+ const { isDarkTheme } = useThemeContext(); // NEW: get dark mode status
+
 
   const filteredQuickstarts = quickstarts.filter((app) => {
     return (
@@ -97,15 +102,8 @@ export default function QuickstartFilter({defaultLanguage = null}) {
           <button
             key={lang.name}
             onClick={() => setLanguage(lang.name)}
-            style={{
-              ...buttonCard,
-              border:
-                language === lang.name ? "2px solid #f97316" : "2px solid #ddd",
-              boxShadow:
-                language === lang.name
-                  ? "0 3px 8px rgba(249, 115, 22, 0.3)"
-                  : "none",
-            }}
+            style={dynamicButtonCard(language === lang.name, isDarkTheme)} // NEW: button adapts to dark mode
+
           >
             <IconWrapper icon={lang.icon} bg={lang.bg} />
             <p style={{marginTop: "0.5rem", fontWeight: "500"}}>{lang.name}</p>
@@ -122,15 +120,9 @@ export default function QuickstartFilter({defaultLanguage = null}) {
           <button
             key={srv.name}
             onClick={() => setServer(srv.name)}
-            style={{
-              ...buttonCard,
-              border:
-                server === srv.name ? "2px solid #f97316" : "2px solid #ddd",
-              boxShadow:
-                server === srv.name
-                  ? "0 3px 8px rgba(249, 115, 22, 0.3)"
-                  : "none",
-            }}
+            style={dynamicButtonCard(server === srv.name, isDarkTheme)} // NEW: server button dynamic styling
+
+
           >
             <IconWrapper icon={srv.icon} bg={srv.bg} />
             <p style={{marginTop: "0.5rem", fontWeight: "500"}}>{srv.name}</p>
@@ -147,17 +139,22 @@ export default function QuickstartFilter({defaultLanguage = null}) {
           <div style={gridContainer}>
             {filteredQuickstarts.length > 0 ? (
               filteredQuickstarts.map((app, idx) => (
-                <div key={idx} style={cardStyle}>
-                  <h3 style={{margin: "0 0 0.5rem 0", fontSize: "1.2rem"}}>
+                <div key={idx} style={dynamicCardStyle(isDarkTheme)}> // NEW: card background and text adapts to dark mode
+
+                <h3 style={{
+                  margin: "0 0 0.5rem 0",
+                  fontSize: "1.2rem",
+                  color: isDarkTheme ? "#f3f4f6" : "#111" //  dynamic title color
+                  }}>
                     {app.title}
                   </h3>
-                  <p style={{color: "#555", fontSize: "0.95rem"}}>
-                    {app.description}
-                  </p>
-                  <Link to={app.link} style={linkStyle}>
-                    View Quickstart →
-                  </Link>
-                </div>
+                  <p style={{
+                      color: isDarkTheme ? "#d1d5db" : "#555", //  dynamic text color
+                      fontSize: "0.95rem"
+                      }}>
+                        {app.description}
+                    </p>
+              </div>
               ))
             ) : (
               <p>No quickstarts available for this selection.</p>
@@ -227,3 +224,26 @@ const linkStyle = {
   fontWeight: "bold",
   textDecoration: "none",
 };
+
+// NEW : Dynamic card style for dark mode
+const dynamicCardStyle = (isDarkTheme) => ({
+  border: "1px solid #eee",
+  borderRadius: "12px",
+  padding: "1rem",
+  background: isDarkTheme ? "#1f2937" : "#fff", // dark background
+  color: isDarkTheme ? "#f3f4f6" : "#111", // light text for dark mode
+  boxShadow: "0 2px 6px rgba(0, 0, 0, 0.08)",
+});
+
+// NEW : Dynamic button style for dark mode
+const dynamicButtonCard = (selected, isDarkTheme) => ({
+  border: selected ? "2px solid #f97316" : "2px solid #ddd",
+  boxShadow: selected ? "0 3px 8px rgba(249, 115, 22, 0.3)" : "none",
+  borderRadius: "12px",
+  padding: "1rem 2rem",
+  cursor: "pointer",
+  background: isDarkTheme ? "#374151" : "#fff", // dark button background
+  color: isDarkTheme ? "#f3f4f6" : "#111", // text color
+  transition: "all 0.2s ease",
+  textAlign: "center",
+});
